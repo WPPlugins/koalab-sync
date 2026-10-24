@@ -21,7 +21,36 @@ if ( ! defined( 'KOALAB_SYNC_API_URL' ) ) {
 
 const KOALAB_SYNC_COLLAPSE_THRESHOLD = 1000; // Above this in one request → single "bulk" summary.
 const KOALAB_SYNC_DELIVER_CHUNK      = 200;   // Events per delivery batch.
-const KOALAB_SYNC_FIELDS             = array( 'regular_price', 'sale_price', 'stock_quantity', 'stock_status' );
+/**
+ * «This product does not keep an inventory count», said with a word.
+ *
+ * When `manage_stock` is switched off WooCommerce empties `stock_quantity` (`validate_props()`), so the
+ * change used to travel as «12 → (nothing)», which Koalab cannot tell apart from a value nobody knows and
+ * dropped as noise. Since 1.3.0 the plugin says it explicitly, in both directions, with the same token
+ * Koalab uses everywhere else (`UNTRACKED_STOCK` in the API). Koalab 14 Oct 2026 also reads the old form.
+ */
+const KOALAB_SYNC_UNTRACKED          = 'untracked';
+/**
+ * The product fields whose changes travel to Koalab.
+ *
+ * Scalar only, and on purpose. A movement is a ledger line — «this went from X to Y» — and it is
+ * read in a table next to hundreds of others. A full description or a gallery has no readable
+ * before/after in that shape, so those changes belong to the catalogue reconciliation, not here.
+ *
+ * `sku` is first for a reason: it is the key Koalab matches products by. Changing it in the store
+ * silently detaches the product from its catalogue entry, and until now nothing said so.
+ */
+const KOALAB_SYNC_FIELDS             = array(
+	'regular_price',
+	'sale_price',
+	'stock_quantity',
+	'stock_status',
+	'sku',
+	'name',
+	'status',
+	'manage_stock',
+	'weight',
+);
 
 /* -------------------------------------------------------------------------
  * Connection state (options)
@@ -166,11 +195,35 @@ function koalab_sync_detect_origin() {
  * Event buffer (in-request coalescing)
  * ---------------------------------------------------------------------- */
 
+/**
+ * Flattens a field value into something a ledger line can hold.
+ *
+ * `manage_stock` arrives as a real boolean and `(string) false` is an empty string — which reads as
+ * «the value was removed» instead of «it was off». Anything that is not a scalar is refused
+ * outright rather than serialised into noise.
+ */
+function koalab_sync_scalar( $value ) {
+	if ( is_bool( $value ) ) {
+		return $value ? 'yes' : 'no';
+	}
+	if ( is_null( $value ) || is_scalar( $value ) ) {
+		return $value;
+	}
+	return null;
+}
+
 function koalab_sync_push_event( $product, $field, $old, $new ) {
 	if ( ! koalab_sync_is_connected() || koalab_sync_is_suppressed() ) {
 		return;
 	}
 	if ( (string) $old === (string) $new ) {
+		return;
+	}
+	// A non-scalar that `koalab_sync_scalar` refused. Sending it would put `Array` in the ledger.
+	if ( ! is_null( $old ) && ! is_scalar( $old ) ) {
+		return;
+	}
+	if ( ! is_null( $new ) && ! is_scalar( $new ) ) {
 		return;
 	}
 	$is_variation = $product->is_type( 'variation' );
@@ -210,6 +263,11 @@ function koalab_sync_capture_product_save( $product ) {
 	$data       = $product->get_data(); // Values BEFORE the pending changes are applied.
 	$in_order   = ! empty( $GLOBALS['koalab_sync_ctx'] );
 
+	if ( array_key_exists( 'stock_quantity', $changes ) ) {
+		// This save already reports its stock: the `..._set_stock` hooks below must not report it again.
+		$GLOBALS['koalab_sync_stock_seen'][ $product->get_id() ] = true;
+	}
+
 	foreach ( KOALAB_SYNC_FIELDS as $field ) {
 		if ( ! array_key_exists( $field, $changes ) ) {
 			continue;
@@ -218,8 +276,31 @@ function koalab_sync_capture_product_save( $product ) {
 			continue; // Handled by the order hooks.
 		}
 		$old = isset( $data[ $field ] ) ? $data[ $field ] : null;
-		koalab_sync_push_event( $product, $field, $old, $changes[ $field ] );
+		$new = $changes[ $field ];
+		if ( 'stock_quantity' === $field ) {
+			list( $old, $new ) = koalab_sync_stock_pair( $product, $data, $old, $new );
+		}
+		koalab_sync_push_event( $product, $field, koalab_sync_scalar( $old ), koalab_sync_scalar( $new ) );
 	}
+}
+
+/**
+ * The stock's before/after, with «no inventory control» named instead of left blank.
+ *
+ * - Switched off: WooCommerce has just emptied the quantity → «N → untracked».
+ * - Switched on, on a product that already existed: the quantity appears from nothing → «untracked → N».
+ *   A brand-new product also starts from nothing, and that is not a switch, so it keeps its blank.
+ */
+function koalab_sync_stock_pair( $product, $data, $old, $new ) {
+	$was_managed = ! empty( $data['manage_stock'] ) && 'no' !== $data['manage_stock'];
+	$is_managed  = (bool) $product->get_manage_stock( 'edit' );
+	if ( ! $is_managed && ( null === $new || '' === $new ) ) {
+		$new = KOALAB_SYNC_UNTRACKED;
+	}
+	if ( $is_managed && ! $was_managed && ( null === $old || '' === $old ) && $product->get_id() ) {
+		$old = KOALAB_SYNC_UNTRACKED;
+	}
+	return array( $old, $new );
 }
 
 /** Sale → stock reduced. Reconstruct old from the ordered quantity. */
@@ -254,15 +335,72 @@ function koalab_sync_emit_order_stock( $order, $origin, $direction ) {
 	koalab_sync_ctx_close();
 }
 
-/** Refund restock → gives old and new directly. */
-function koalab_sync_capture_restock_refunded( $product_id, $old_stock, $new_stock, $item_qty = 0, $order = null ) {
+/**
+ * Refund restock → gives old and new directly.
+ *
+ * WooCommerce calls it with `( $product_id, $old_stock, $new_stock, $order, $product )`. Up to 1.2.0 the
+ * fourth argument was read as a quantity and the fifth as the order, so the order was never found and the
+ * refund reached Koalab without its order number. Whichever of the two is the order is used.
+ */
+function koalab_sync_capture_restock_refunded( $product_id, $old_stock, $new_stock, $arg4 = null, $arg5 = null ) {
 	$product = wc_get_product( $product_id );
 	if ( ! $product ) {
 		return;
 	}
-	koalab_sync_ctx_open( 'refund', is_a( $order, 'WC_Order' ) ? $order->get_id() : 0 );
+	$order = is_a( $arg4, 'WC_Order' ) ? $arg4 : ( is_a( $arg5, 'WC_Order' ) ? $arg5 : null );
+	// WooCommerce restocks a refund item by item and calls this after each one. Closing the context
+	// here left the NEXT item's stock write without it, so the `..._set_stock` hooks would report it a
+	// second time as a hand edit. The context the refund opened is restored instead.
+	$prev_ctx   = isset( $GLOBALS['koalab_sync_ctx'] ) ? $GLOBALS['koalab_sync_ctx'] : null;
+	$prev_order = isset( $GLOBALS['koalab_sync_order_id'] ) ? $GLOBALS['koalab_sync_order_id'] : 0;
+	koalab_sync_ctx_open( 'refund', $order ? $order->get_id() : 0 );
 	koalab_sync_push_event( $product, 'stock_quantity', $old_stock, $new_stock );
-	koalab_sync_ctx_close();
+	if ( $prev_ctx ) {
+		koalab_sync_ctx_open( $prev_ctx, $prev_order );
+	} else {
+		koalab_sync_ctx_close();
+	}
+}
+
+/**
+ * Stock written straight to the database by `wc_update_product_stock()`.
+ *
+ * That function updates the quantity with SQL and then loads it into the product as already READ, not as
+ * a pending change, so the save that follows has no stock change in it and the CRUD hook above saw
+ * nothing. It is the path of WooCommerce's own bulk edit («Products → Bulk actions → Edit → Stock qty»),
+ * of the order-item quantity edits in the admin, and of most ERP and stock-sync plugins. Up to 1.2.0
+ * those changes never reached Koalab. Read in WooCommerce 11.2.1 (`wc-stock-functions.php`,
+ * `class-wc-admin-post-types.php`).
+ *
+ * The same pair of actions also fires inside an ordinary save that does carry a stock change, and inside
+ * every order operation: the first is already reported by the CRUD hook (`koalab_sync_stock_seen`), the
+ * second by the order hooks (an open context). Both are skipped, so nothing is counted twice.
+ */
+function koalab_sync_capture_before_set_stock( $product ) {
+	if ( ! is_a( $product, 'WC_Product' ) || ! empty( $GLOBALS['koalab_sync_ctx'] ) ) {
+		return;
+	}
+	if ( ! empty( $GLOBALS['koalab_sync_stock_seen'][ $product->get_id() ] ) ) {
+		return;
+	}
+	$GLOBALS['koalab_sync_stock_before'][ $product->get_id() ] = $product->get_stock_quantity( 'edit' );
+}
+
+function koalab_sync_capture_set_stock( $product ) {
+	if ( ! is_a( $product, 'WC_Product' ) ) {
+		return;
+	}
+	$id = $product->get_id();
+	unset( $GLOBALS['koalab_sync_stock_seen'][ $id ] );
+	if ( ! isset( $GLOBALS['koalab_sync_stock_before'] ) || ! array_key_exists( $id, $GLOBALS['koalab_sync_stock_before'] ) ) {
+		return;
+	}
+	$old = $GLOBALS['koalab_sync_stock_before'][ $id ];
+	unset( $GLOBALS['koalab_sync_stock_before'][ $id ] );
+	if ( ! empty( $GLOBALS['koalab_sync_ctx'] ) ) {
+		return;
+	}
+	koalab_sync_push_event( $product, 'stock_quantity', $old, $product->get_stock_quantity( 'edit' ) );
 }
 
 /* -------------------------------------------------------------------------
@@ -314,21 +452,44 @@ function koalab_sync_flush_pending() {
 
 const KOALAB_SYNC_MAX_ATTEMPTS = 5;
 
+/**
+ * Schedules a retry of a batch.
+ *
+ * The batch itself is parked in an option and only its key travels as the action's argument. Action
+ * Scheduler refuses arguments longer than 8,000 characters once JSON-encoded —it logs the exception and
+ * schedules nothing— and one event is ~350 characters, so up to 1.2.0 the retry of any batch of more than
+ * about twenty events was silently never scheduled: exactly the batches that matter (a sale with many
+ * lines, a bulk edit) were lost when Koalab answered with a 5xx.
+ */
 function koalab_sync_enqueue_delivery( $events, $attempt = 1, $delay = 0 ) {
-	// Entrega inmediata (delay 0): acción ASÍNCRONA de Action Scheduler — corre vía loopback en el
-	// shutdown, en segundos, SIN depender de WP-Cron (clave en tiendas de bajo tráfico). Los
-	// reintentos usan una acción programada con backoff.
+	$key = 'koalab_sync_retry_' . md5( wp_json_encode( $events ) . '|' . $attempt . '|' . microtime( true ) );
+	update_option( $key, $events, false );
+	$args = array( $key, $attempt );
+
 	if ( $delay <= 0 && function_exists( 'as_enqueue_async_action' ) ) {
-		as_enqueue_async_action( 'koalab_sync_deliver', array( $events, $attempt ), 'koalab-sync' );
+		as_enqueue_async_action( 'koalab_sync_deliver_parked', $args, 'koalab-sync' );
 		return;
 	}
 	$when = time() + (int) $delay;
 	if ( function_exists( 'as_schedule_single_action' ) ) {
-		as_schedule_single_action( $when, 'koalab_sync_deliver', array( $events, $attempt ), 'koalab-sync' );
+		as_schedule_single_action( $when, 'koalab_sync_deliver_parked', $args, 'koalab-sync' );
 	} else {
-		wp_schedule_single_event( $when, 'koalab_sync_deliver', array( $events, $attempt ) );
+		wp_schedule_single_event( $when, 'koalab_sync_deliver_parked', $args );
 	}
 }
+
+/** Runs a parked retry: takes the batch out of its option (once) and delivers it. */
+function koalab_sync_deliver_parked( $key, $attempt = 1 ) {
+	if ( ! is_string( $key ) || 0 !== strpos( $key, 'koalab_sync_retry_' ) ) {
+		return;
+	}
+	$events = get_option( $key, null );
+	delete_option( $key );
+	if ( is_array( $events ) ) {
+		koalab_sync_deliver( $events, (int) $attempt );
+	}
+}
+add_action( 'koalab_sync_deliver_parked', 'koalab_sync_deliver_parked', 10, 2 );
 
 /**
  * Deliver a batch to Koalab. On a retryable failure (429/5xx/network) it reschedules itself
@@ -386,6 +547,7 @@ function koalab_sync_deliver( $events, $attempt = 1, $blocking = true ) {
 		koalab_sync_enqueue_delivery( $events, $attempt + 1, $delay );
 	}
 }
+// Kept for retries scheduled by 1.1.0/1.2.0 before the update, which carry the batch itself.
 add_action( 'koalab_sync_deliver', 'koalab_sync_deliver', 10, 2 );
 
 /* -------------------------------------------------------------------------
@@ -406,6 +568,12 @@ add_action(
 		add_action( 'woocommerce_before_product_object_save', 'koalab_sync_capture_product_save', 20, 1 );
 		add_action( 'woocommerce_before_product_variation_object_save', 'koalab_sync_capture_product_save', 20, 1 );
 
+		// Stock written by `wc_update_product_stock()` outside an order: bulk edit, ERPs, other plugins.
+		add_action( 'woocommerce_product_before_set_stock', 'koalab_sync_capture_before_set_stock', 20, 1 );
+		add_action( 'woocommerce_variation_before_set_stock', 'koalab_sync_capture_before_set_stock', 20, 1 );
+		add_action( 'woocommerce_product_set_stock', 'koalab_sync_capture_set_stock', 20, 1 );
+		add_action( 'woocommerce_variation_set_stock', 'koalab_sync_capture_set_stock', 20, 1 );
+
 		// Order-driven stock: precise old→new + origin.
 		add_action( 'woocommerce_reduce_order_stock', 'koalab_sync_capture_reduce_order_stock', 20, 1 );
 		add_action( 'woocommerce_restore_order_stock', 'koalab_sync_capture_restore_order_stock', 20, 1 );
@@ -419,9 +587,13 @@ add_action(
 		foreach ( array( 'processing', 'completed', 'on-hold' ) as $status ) {
 			add_action( 'woocommerce_order_status_' . $status, $open_sale, 1, 1 );
 		}
-		add_action( 'woocommerce_order_status_cancelled', function ( $order_id ) {
-			koalab_sync_ctx_open( 'return', $order_id );
-		}, 1, 1 );
+		// Every status in which WooCommerce gives a reduced order's units back
+		// (`wc_maybe_increase_stock_levels`): cancelled, pending and —since WooCommerce 11.0— failed.
+		foreach ( array( 'cancelled', 'pending', 'failed' ) as $status ) {
+			add_action( 'woocommerce_order_status_' . $status, function ( $order_id ) {
+				koalab_sync_ctx_open( 'return', $order_id );
+			}, 1, 1 );
+		}
 		add_action( 'woocommerce_create_refund', function () {
 			koalab_sync_ctx_open( 'refund', 0 );
 		}, 1, 0 );

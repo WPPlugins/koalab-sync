@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       Koalab Sync — Bulk Price & Stock Updates for WooCommerce
+ * Plugin Name:       Koalab Sync for WooCommerce
  * Plugin URI:        https://koalab.tech
- * Description:       Update prices and stock of your entire WooCommerce catalog from your supplier's Excel/CSV price list — with markup rules, preview and one-click revert.
- * Version:           1.1.0
+ * Description:       Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks.
+ * Version:           1.3.0
  * Author:            Koalab
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,17 +12,34 @@
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 7.0
+ * WC tested up to:  11.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'KOALAB_SYNC_VERSION', '1.1.0' );
-define( 'KOALAB_SYNC_APP_URL', 'https://koalab.tech' );
+define( 'KOALAB_SYNC_VERSION', '1.3.0' );
+
+/**
+ * A dónde habla el plugin. Producción por defecto, que es lo que instala un comerciante.
+ *
+ * Se puede fijar antes desde `wp-config.php` para apuntarlo a QA o a una API local. Sin esta
+ * guarda no se podía: el valor estaba escrito en duro, así que el plugin sólo sabía hablar con
+ * producción y no había forma de probarlo de punta a punta sin editar su código. Definirlo fuera
+ * además provocaba un aviso de PHP por redefinir una constante.
+ *
+ * No cambia nada para quien lo instala desde WordPress.org: si nadie lo define antes, vale lo mismo
+ * que valía.
+ */
+if ( ! defined( 'KOALAB_SYNC_APP_URL' ) ) {
+	define( 'KOALAB_SYNC_APP_URL', 'https://koalab.tech' );
+}
 
 // Movement capture engine (P4) — optional store-side change tracking.
 require_once plugin_dir_path( __FILE__ ) . 'includes/movements.php';
+// Heartbeat and «I am being switched off», while movement sync is connected (1.3.0).
+require_once plugin_dir_path( __FILE__ ) . 'includes/signals.php';
 
 // Translations are loaded automatically by WordPress.org for plugins hosted there
 // (WP 4.6+), matched by the plugin slug — no load_plugin_textdomain() call needed.
@@ -41,7 +58,18 @@ add_action( 'before_woocommerce_init', function () {
  */
 register_activation_hook( __FILE__, function () {
 	update_option( 'koalab_sync_show_notice', 1 );
+	koalab_sync_on_activate();
 } );
+
+/**
+ * On deactivation: tell Koalab, so it goes back to WooCommerce's own webhooks at once instead of waiting
+ * for a heartbeat that will not come. See includes/signals.php.
+ */
+register_deactivation_hook( __FILE__, 'koalab_sync_on_deactivate' );
+
+add_action( KOALAB_SYNC_HEARTBEAT_HOOK, 'koalab_sync_heartbeat' );
+add_action( 'init', 'koalab_sync_schedule_heartbeat' );
+add_action( 'admin_init', 'koalab_sync_heartbeat_fallback' );
 
 /**
  * Map the site locale to a Koalab landing locale path (es / en / pt).
@@ -80,7 +108,7 @@ function koalab_sync_connect_url() {
 			'utm_source' => 'wp-plugin',
 			'domain'     => rawurlencode( home_url() ),
 		),
-		KOALAB_SYNC_APP_URL . '/apps/sync/credentials'
+		KOALAB_SYNC_APP_URL . '/channels'
 	);
 }
 
@@ -213,7 +241,7 @@ add_action( 'admin_init', function () {
 				'domain'     => rawurlencode( home_url() ),
 				'utm_source' => 'wp-plugin',
 			),
-			KOALAB_SYNC_APP_URL . '/apps/sync/credentials'
+			KOALAB_SYNC_APP_URL . '/channels'
 		);
 		// External redirect to the Koalab app: whitelist its host so wp_safe_redirect() allows it.
 		add_filter(
@@ -236,7 +264,10 @@ add_action( 'admin_init', function () {
 		}
 		$redirect = add_query_arg( 'koalab_paired', $res['ok'] ? '1' : 'pending', $redirect );
 	} elseif ( 'disconnect' === $action ) {
+		// Up to 1.2.0 Koalab never heard about this and kept ignoring WooCommerce's own webhooks.
+		koalab_sync_signal_off( 'disconnected' );
 		koalab_sync_clear_connection();
+		wp_clear_scheduled_hook( KOALAB_SYNC_HEARTBEAT_HOOK );
 		delete_option( 'koalab_sync_pair_nonce' );
 		$redirect = add_query_arg( 'koalab_disconnected', '1', $redirect );
 	}
@@ -278,7 +309,7 @@ function koalab_sync_render_movements_section() {
 			<?php esc_html_e( 'Movement sync (optional)', 'koalab-sync' ); ?>
 		</h2>
 		<p style="font-size:14px;color:#50575e;max-width:620px;">
-			<?php esc_html_e( 'Capture the price and stock changes that happen directly in your store — sales, returns, manual edits and third-party plugins — so they all show up in Koalab\'s Movements screen. Koalab keeps working without this; the plugin just adds deeper tracking.', 'koalab-sync' ); ?>
+			<?php esc_html_e( 'Koalab keeps working without this: WooCommerce\'s own webhooks already tell it about sales and price and stock edits within minutes. With movement sync, every change made in your store arrives in seconds, labelled with its exact time and cause — sale, refund, hand edit, import or another plugin — and SKU, name, status and weight changes are recorded too.', 'koalab-sync' ); ?>
 		</p>
 
 		<?php if ( '1' === $paired ) : ?>
@@ -308,7 +339,7 @@ function koalab_sync_render_movements_section() {
 				<div style="flex:1;min-width:260px;">
 					<h3 style="font-size:1em;margin:0 0 8px;"><?php esc_html_e( 'Option A — Enter a code', 'koalab-sync' ); ?></h3>
 					<p style="font-size:13px;color:#50575e;margin:0 0 8px;">
-						<?php esc_html_e( 'In Koalab → your store → Movements, generate a connection code and paste it here.', 'koalab-sync' ); ?>
+						<?php esc_html_e( 'In Koalab, go to Channels → Configure → Plugin tab, generate a connection code and paste it here.', 'koalab-sync' ); ?>
 					</p>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=koalab-sync' ) ); ?>">
 						<?php wp_nonce_field( 'koalab_sync_movements' ); ?>
