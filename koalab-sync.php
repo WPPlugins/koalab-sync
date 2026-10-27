@@ -3,7 +3,7 @@
  * Plugin Name:       Koalab Sync for WooCommerce
  * Plugin URI:        https://koalab.tech
  * Description:       Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Author:            Koalab
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'KOALAB_SYNC_VERSION', '1.3.0' );
+define( 'KOALAB_SYNC_VERSION', '1.3.1' );
 
 /**
  * A dónde habla el plugin. Producción por defecto, que es lo que instala un comerciante.
@@ -41,8 +41,32 @@ require_once plugin_dir_path( __FILE__ ) . 'includes/movements.php';
 // Heartbeat and «I am being switched off», while movement sync is connected (1.3.0).
 require_once plugin_dir_path( __FILE__ ) . 'includes/signals.php';
 
-// Translations are loaded automatically by WordPress.org for plugins hosted there
-// (WP 4.6+), matched by the plugin slug — no load_plugin_textdomain() call needed.
+/**
+ * Spanish and Portuguese, bundled, for sites whose locale has no language pack yet.
+ *
+ * WordPress loads the language pack from translate.wordpress.org by itself (WP 4.6+, matched by the plugin slug), and
+ * that stays the main channel: it reaches every site without a release. A pack only exists once a locale's Stable
+ * strings are 90% approved, and every Spanish locale is its own (es_CO, es_MX, es_AR…, with no fallback between
+ * them), so a Colombian store saw the plugin in English. This steps in only when the site's locale has no pack, and
+ * maps every Spanish locale to one file and every Portuguese one to Brazil's. The same .po files are what gets imported
+ * into translate.wordpress.org (`languages/`).
+ */
+add_action( 'init', 'koalab_sync_load_bundled_translations', 1 );
+function koalab_sync_load_bundled_translations() {
+	$locale = determine_locale();
+	$lang   = strtolower( substr( $locale, 0, 2 ) );
+	if ( 'es' !== $lang && 'pt' !== $lang ) {
+		return;
+	}
+	// An official language pack for this locale wins.
+	foreach ( array( 'mo', 'l10n.php' ) as $ext ) {
+		if ( is_readable( WP_LANG_DIR . '/plugins/koalab-sync-' . $locale . '.' . $ext ) ) {
+			return;
+		}
+	}
+	$file = 'es' === $lang ? 'koalab-sync-es.mo' : 'koalab-sync-pt_BR.mo';
+	load_textdomain( 'koalab-sync', plugin_dir_path( __FILE__ ) . 'languages/' . $file, $locale );
+}
 
 /**
  * Declare compatibility with WooCommerce HPOS (custom order tables).

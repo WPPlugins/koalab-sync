@@ -1,0 +1,184 @@
+# Koalab Sync — Portuguese (Brazil).
+# This file is distributed under the same license as the Koalab Sync plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Koalab Sync 1.3.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-14 11:41-0500\n"
+"PO-Revision-Date: 2026-10-26 18:00-0500\n"
+"Last-Translator: Koalab <hola@koalab.tech>\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: koalab-sync/koalab-sync.php:124 koalab-sync/koalab-sync.php:125
+#: koalab-sync/koalab-sync.php:384
+msgid "Koalab Sync"
+msgstr "Koalab Sync"
+
+#: koalab-sync/koalab-sync.php:152
+msgid "Waiting for confirmation in Koalab…"
+msgstr "Aguardando a confirmação na Koalab…"
+
+#: koalab-sync/koalab-sync.php:153
+msgid "Connected! Reloading…"
+msgstr "Conectado! Recarregando…"
+
+#: koalab-sync/koalab-sync.php:163
+msgid "Connect store"
+msgstr "Conectar a loja"
+
+#: koalab-sync/koalab-sync.php:189
+msgid "Koalab Sync is ready."
+msgstr "O Koalab Sync está pronto."
+
+#: koalab-sync/koalab-sync.php:190
+msgid "Connect your store to update prices and stock in bulk from your supplier price lists."
+msgstr "Conecte sua loja para atualizar preços e estoque em massa a partir das listas de preços dos seus fornecedores."
+
+#: koalab-sync/koalab-sync.php:192
+msgid "Connect my store"
+msgstr "Conectar minha loja"
+
+#: koalab-sync/koalab-sync.php:195
+msgid "Dismiss"
+msgstr "Dispensar"
+
+#: koalab-sync/koalab-sync.php:261
+msgid "No pending connection."
+msgstr "Nenhuma conexão pendente."
+
+#: koalab-sync/koalab-sync.php:309
+msgid "Movement sync (optional)"
+msgstr "Movimentações instantâneas (opcional)"
+
+#: koalab-sync/koalab-sync.php:312
+msgid "Koalab keeps working without this: WooCommerce's own webhooks already tell it about sales and price and stock edits within minutes. With movement sync, every change made in your store arrives in seconds, labelled with its exact time and cause — sale, refund, hand edit, import or another plugin — and SKU, name, status and weight changes are recorded too."
+msgstr "A Koalab funciona sem isso: os eventos do WooCommerce (webhooks) já avisam sobre vendas e mudanças de preço e estoque em alguns minutos. Com as movimentações instantâneas, cada mudança feita na sua loja chega em segundos, com o horário exato e a causa —venda, reembolso, edição manual, importação ou outro plugin—, e as mudanças de SKU, nome, status e peso também ficam registradas."
+
+#: koalab-sync/koalab-sync.php:316
+msgid "Store connected for movement sync."
+msgstr "Loja conectada para as movimentações instantâneas."
+
+#: koalab-sync/koalab-sync.php:318
+msgid "Not confirmed yet. Approve the connection in Koalab, then click “Check connection”."
+msgstr "Ainda não confirmada. Aprove a conexão na Koalab e depois clique em «Verificar agora»."
+
+#: koalab-sync/koalab-sync.php:320
+msgid "Could not connect. Try again."
+msgstr "Não foi possível conectar. Tente de novo."
+
+#: koalab-sync/koalab-sync.php:326
+msgid "Connected"
+msgstr "Conectado"
+
+#: koalab-sync/koalab-sync.php:332
+msgid "Disconnect movement sync?"
+msgstr "Desconectar as movimentações instantâneas?"
+
+#: koalab-sync/koalab-sync.php:333
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: koalab-sync/koalab-sync.php:340
+msgid "Option A — Enter a code"
+msgstr "Opção A — Com um código"
+
+#: koalab-sync/koalab-sync.php:342
+msgid "In Koalab, go to Channels → Configure → Plugin tab, generate a connection code and paste it here."
+msgstr "Na Koalab, vá em Canais → Configurar → aba «Plugin», gere um código de conexão e cole aqui."
+
+#: koalab-sync/koalab-sync.php:349
+msgid "Connect"
+msgstr "Conectar"
+
+#: koalab-sync/koalab-sync.php:355
+msgid "Option B — Connect from Koalab"
+msgstr "Opção B — Pela Koalab"
+
+#: koalab-sync/koalab-sync.php:357
+msgid "Opens Koalab in a new tab. Just confirm the store there — this page detects it automatically, no need to come back and click anything."
+msgstr "Abre a Koalab em uma nova aba. Basta confirmar a loja lá: esta página detecta sozinha, não é preciso voltar e clicar em nada."
+
+#: koalab-sync/koalab-sync.php:361
+msgid "Open Koalab"
+msgstr "Abrir a Koalab"
+
+#: koalab-sync/koalab-sync.php:365
+msgid "Already confirmed? Check now"
+msgstr "Já confirmou? Verificar agora"
+
+#: koalab-sync/koalab-sync.php:389
+msgid "Update your entire catalog from your supplier's price list"
+msgstr "Atualize todo o seu catálogo a partir da lista de preços do seu fornecedor"
+
+#: koalab-sync/koalab-sync.php:392
+msgid "Upload the Excel or CSV file your supplier sends you, apply your profit margin automatically, preview every change and update hundreds of products in minutes. If something goes wrong, revert everything with one click."
+msgstr "Envie o Excel ou CSV que o seu fornecedor manda, aplique sua margem automaticamente, revise cada mudança antes e atualize centenas de produtos em minutos. Se algo der errado, você desfaz a carga inteira pelo histórico."
+
+#: koalab-sync/koalab-sync.php:396
+msgid "Bulk update prices, sale prices and stock from Excel/CSV"
+msgstr "Atualize em massa preços, promoções e estoque a partir de Excel ou CSV"
+
+#: koalab-sync/koalab-sync.php:397
+msgid "Automatic markup, rounding and min/max price rules"
+msgstr "Acréscimo, arredondamento e preços mínimo e máximo automáticos"
+
+#: koalab-sync/koalab-sync.php:398
+msgid "Preview and alerts before anything touches your store"
+msgstr "Revisão e alertas antes que algo mude na sua loja"
+
+#: koalab-sync/koalab-sync.php:399
+msgid "One-click revert of any update"
+msgstr "Desfaça qualquer carga em um só passo"
+
+#: koalab-sync/koalab-sync.php:400
+msgid "Runs in the cloud — zero load added to your site"
+msgstr "Funciona na nuvem: não pesa no seu site"
+
+#: koalab-sync/koalab-sync.php:403
+msgid "How it works"
+msgstr "Como funciona"
+
+#: koalab-sync/koalab-sync.php:405
+msgid "Create your free Koalab account (no credit card required)."
+msgstr "Crie sua conta grátis na Koalab (sem cartão)."
+
+#: koalab-sync/koalab-sync.php:406
+msgid "Authorize access to your store — one click, no copying API keys."
+msgstr "Autorize o acesso à sua loja: um clique, sem copiar chaves de API."
+
+#: koalab-sync/koalab-sync.php:407
+msgid "Upload your price list and update your catalog."
+msgstr "Envie sua lista de preços e atualize seu catálogo."
+
+#: koalab-sync/koalab-sync.php:413
+msgid "Create free account & connect"
+msgstr "Criar conta grátis e conectar"
+
+#: koalab-sync/koalab-sync.php:418
+msgid "I already have an account"
+msgstr "Já tenho uma conta"
+
+#. translators: %s: store URL
+#: koalab-sync/koalab-sync.php:426
+#, php-format
+msgid "Your store (%s) will be connected securely using WooCommerce's official authorization flow. Koalab never sees your WordPress password."
+msgstr "Sua loja (%s) será conectada com segurança pela autorização oficial do WooCommerce. A Koalab nunca vê sua senha do WordPress."
+
+#: koalab-sync/koalab-sync.php:437
+msgid "Questions? Write to us at"
+msgstr "Dúvidas? Escreva para"
+
+#: koalab-sync/includes/movements.php:124
+msgid "Pairing failed. Check the code and try again."
+msgstr "Não foi possível parear. Verifique o código e tente de novo."
+
+#. translators: %d: number of products changed
+#: koalab-sync/includes/movements.php:427
+#, php-format
+msgid "Bulk update — %d products"
+msgstr "Carga em massa — %d produtos"

@@ -4,7 +4,7 @@ Tags: multichannel, inventory sync, stock sync, price sync, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Optional companion for Koalab Sync: sends your store's price and stock changes t
 
 == Description ==
 
-[Koalab Sync](https://koalab.tech) is a cloud service that keeps your product catalog in one place and syncs prices, stock and sale prices to your sales channels — your WooCommerce store, and also Mercado Libre, Shopify or Tiendanube if you sell there. It can also update the whole catalog from a supplier's Excel/CSV price list, with markup rules, a preview and one-click revert.
+[Koalab Sync](https://koalab.tech) is a cloud service that keeps your product catalog in one place and syncs prices, stock and sale prices to your sales channels — your WooCommerce store, and also Mercado Libre, Shopify or Tiendanube if you sell there. It can also update the whole catalog from a supplier's Excel/CSV price list, with markup rules, a preview and a single-step undo of the whole upload.
 
 **You do not need this plugin to use Koalab Sync.** You connect your store from Koalab with WooCommerce's own authorization screen, and Koalab subscribes to WooCommerce's webhooks: your sales and your price and stock edits reach Koalab within a few minutes, with nothing installed in WordPress.
 
@@ -88,16 +88,19 @@ Yes — variations are captured and synced just like simple products.
 
 = Can I update my catalog from a supplier's price list? =
 
-Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns, apply your markup rules, preview every change and revert it with one click. That runs in Koalab, with or without this plugin.
+Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns, apply your markup rules, preview every change and undo the whole upload in a single step from the history. That runs in Koalab, with or without this plugin.
 
 == Screenshots ==
 
 1. Connect your store in one click from the WooCommerce menu.
 2. Upload your supplier's price list and map the columns.
 3. Preview every price change before applying it.
-4. Revert any update with one click.
+4. Undo any upload in a single step from the history.
 
 == Changelog ==
+
+= 1.3.1 =
+* New: Spanish and Brazilian Portuguese translations, used on sites whose language has no translation pack from translate.wordpress.org yet. Every Spanish locale (Colombia, Mexico, Argentina…) gets the Spanish one.
 
 = 1.3.0 =
 * New: while movement sync is connected, the plugin checks in with Koalab once a day and tells it when it is deactivated, deleted or disconnected from its page. Koalab then goes back to WooCommerce's own webhooks instead of waiting for movements that will not come. Up to 1.2.0, a plugin switched off without disconnecting it left Koalab unaware of the store's changes until its next catalog import.
@@ -125,6 +128,9 @@ Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns
 * Initial release: one-click store connection to Koalab Sync.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+The plugin in Spanish and Brazilian Portuguese.
 
 = 1.3.0 =
 Koalab now notices when the plugin is deactivated or stops reporting. Also captures stock changes from bulk edits and other plugins, reports "no inventory control", and no longer loses retries of large batches.
