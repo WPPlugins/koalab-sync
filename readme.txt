@@ -1,10 +1,10 @@
 === Koalab Sync for WooCommerce ===
 Contributors: koalabtech
-Tags: multichannel, inventory sync, stock sync, price sync, woocommerce
+Tags: mercado libre, inventory sync, stock sync, multichannel, woocommerce
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,9 @@ Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns
 
 == Changelog ==
 
+= 1.3.2 =
+* Fixed: the "not confirmed yet" notice told you to click a button that does not exist; it now names the "Check now" link.
+
 = 1.3.1 =
 * New: Spanish and Brazilian Portuguese translations, used on sites whose language has no translation pack from translate.wordpress.org yet. Every Spanish locale (Colombia, Mexico, Argentina…) gets the Spanish one.
 
@@ -128,6 +131,9 @@ Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns
 * Initial release: one-click store connection to Koalab Sync.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+The connection notice names the right link.
 
 = 1.3.1 =
 The plugin in Spanish and Brazilian Portuguese.

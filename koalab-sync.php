@@ -3,7 +3,7 @@
  * Plugin Name:       Koalab Sync for WooCommerce
  * Plugin URI:        https://koalab.tech
  * Description:       Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Author:            Koalab
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'KOALAB_SYNC_VERSION', '1.3.1' );
+define( 'KOALAB_SYNC_VERSION', '1.3.2' );
 
 /**
  * A dónde habla el plugin. Producción por defecto, que es lo que instala un comerciante.
@@ -339,7 +339,7 @@ function koalab_sync_render_movements_section() {
 		<?php if ( '1' === $paired ) : ?>
 			<div class="notice notice-success inline"><p><?php esc_html_e( 'Store connected for movement sync.', 'koalab-sync' ); ?></p></div>
 		<?php elseif ( 'pending' === $paired ) : ?>
-			<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not confirmed yet. Approve the connection in Koalab, then click “Check connection”.', 'koalab-sync' ); ?></p></div>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not confirmed yet. Approve the connection in Koalab, then click “Check now”.', 'koalab-sync' ); ?></p></div>
 		<?php elseif ( '0' === $paired ) : ?>
 			<div class="notice notice-error inline"><p><?php echo esc_html( get_option( 'koalab_sync_last_error', __( 'Could not connect. Try again.', 'koalab-sync' ) ) ); ?></p></div>
 		<?php endif; ?>

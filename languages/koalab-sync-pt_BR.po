@@ -14,6 +14,22 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. Plugin Name of the plugin
+msgid "Koalab Sync for WooCommerce"
+msgstr "Koalab Sync para WooCommerce"
+
+#. Plugin URI of the plugin
+msgid "https://koalab.tech"
+msgstr "https://koalab.tech"
+
+#. Description of the plugin
+msgid "Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks."
+msgstr "Complemento opcional do Koalab Sync: envia à Koalab as mudanças de preço e estoque da sua loja em segundos, cada uma com a causa. A Koalab funciona sem ele, pelos próprios webhooks do WooCommerce."
+
+#. Author of the plugin
+msgid "Koalab"
+msgstr "Koalab"
+
 #: koalab-sync/koalab-sync.php:124 koalab-sync/koalab-sync.php:125
 #: koalab-sync/koalab-sync.php:384
 msgid "Koalab Sync"
@@ -64,8 +80,8 @@ msgid "Store connected for movement sync."
 msgstr "Loja conectada para as movimentações instantâneas."
 
 #: koalab-sync/koalab-sync.php:318
-msgid "Not confirmed yet. Approve the connection in Koalab, then click “Check connection”."
-msgstr "Ainda não confirmada. Aprove a conexão na Koalab e depois clique em «Verificar agora»."
+msgid "Not confirmed yet. Approve the connection in Koalab, then click “Check now”."
+msgstr "Ainda não confirmada. Aprove a conexão na Koalab e depois clique em “Verificar agora”."
 
 #: koalab-sync/koalab-sync.php:320
 msgid "Could not connect. Try again."
@@ -89,7 +105,7 @@ msgstr "Opção A — Com um código"
 
 #: koalab-sync/koalab-sync.php:342
 msgid "In Koalab, go to Channels → Configure → Plugin tab, generate a connection code and paste it here."
-msgstr "Na Koalab, vá em Canais → Configurar → aba «Plugin», gere um código de conexão e cole aqui."
+msgstr "Na Koalab, vá em Canais → Configurar → aba “Plugin”, gere um código de conexão e cole aqui."
 
 #: koalab-sync/koalab-sync.php:349
 msgid "Connect"

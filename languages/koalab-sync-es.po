@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Koalab Sync plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Koalab Sync 1.3.0\n"
+"Project-Id-Version: Koalab Sync 1.3.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-14 11:41-0500\n"
 "PO-Revision-Date: 2026-10-26 18:00-0500\n"
@@ -13,6 +13,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin Name of the plugin
+msgid "Koalab Sync for WooCommerce"
+msgstr "Koalab Sync para WooCommerce"
+
+#. Plugin URI of the plugin
+msgid "https://koalab.tech"
+msgstr "https://koalab.tech"
+
+#. Description of the plugin
+msgid "Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks."
+msgstr "Complemento opcional de Koalab Sync: envía a Koalab los cambios de precio y stock de tu tienda en segundos, cada uno con su causa. Koalab funciona sin él, con los propios webhooks de WooCommerce."
+
+#. Author of the plugin
+msgid "Koalab"
+msgstr "Koalab"
 
 #: koalab-sync/koalab-sync.php:124 koalab-sync/koalab-sync.php:125
 #: koalab-sync/koalab-sync.php:384
@@ -57,15 +73,15 @@ msgstr "Movimientos al instante (opcional)"
 
 #: koalab-sync/koalab-sync.php:312
 msgid "Koalab keeps working without this: WooCommerce's own webhooks already tell it about sales and price and stock edits within minutes. With movement sync, every change made in your store arrives in seconds, labelled with its exact time and cause — sale, refund, hand edit, import or another plugin — and SKU, name, status and weight changes are recorded too."
-msgstr "Koalab funciona sin esto: los eventos de WooCommerce (webhooks) ya le avisan de las ventas y de los cambios de precio y stock en unos minutos. Con los movimientos al instante, cada cambio que se hace en tu tienda llega en segundos, con su hora exacta y su causa —venta, devolución, edición a mano, importación u otro plugin—, y también se registran los cambios de SKU, nombre, estado y peso."
+msgstr "Koalab funciona sin esto: los eventos de WooCommerce (webhooks) ya le avisan de las ventas y de los cambios de precio y stock en unos minutos. Con los movimientos al instante, cada cambio que se hace en tu tienda llega en segundos, con su hora exacta y su causa —venta, reembolso, edición a mano, importación u otro plugin—, y también se registran los cambios de SKU, nombre, estado y peso."
 
 #: koalab-sync/koalab-sync.php:316
 msgid "Store connected for movement sync."
 msgstr "Tienda conectada para los movimientos al instante."
 
 #: koalab-sync/koalab-sync.php:318
-msgid "Not confirmed yet. Approve the connection in Koalab, then click “Check connection”."
-msgstr "Todavía no está confirmada. Aprueba la conexión en Koalab y luego haz clic en «Comprobar ahora»."
+msgid "Not confirmed yet. Approve the connection in Koalab, then click “Check now”."
+msgstr "Todavía no está confirmada. Aprueba la conexión en Koalab y luego haz clic en “Comprobar ahora”."
 
 #: koalab-sync/koalab-sync.php:320
 msgid "Could not connect. Try again."
@@ -89,7 +105,7 @@ msgstr "Opción A — Con un código"
 
 #: koalab-sync/koalab-sync.php:342
 msgid "In Koalab, go to Channels → Configure → Plugin tab, generate a connection code and paste it here."
-msgstr "En Koalab, ve a Canales → Configurar → pestaña «Plugin», genera un código de conexión y pégalo aquí."
+msgstr "En Koalab, ve a Canales → Configurar → pestaña “Plugin”, genera un código de conexión y pégalo aquí."
 
 #: koalab-sync/koalab-sync.php:349
 msgid "Connect"

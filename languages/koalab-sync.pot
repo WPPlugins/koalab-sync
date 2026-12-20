@@ -17,6 +17,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#. Plugin Name of the plugin
+msgid "Koalab Sync for WooCommerce"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://koalab.tech"
+msgstr ""
+
+#. Description of the plugin
+msgid "Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks."
+msgstr ""
+
+#. Author of the plugin
+msgid "Koalab"
+msgstr ""
+
 #: koalab-sync/koalab-sync.php:124 koalab-sync/koalab-sync.php:125
 #: koalab-sync/koalab-sync.php:384
 msgid "Koalab Sync"
@@ -76,7 +92,7 @@ msgstr ""
 #: koalab-sync/koalab-sync.php:318
 msgid ""
 "Not confirmed yet. Approve the connection in Koalab, then click “Check "
-"connection”."
+"now”."
 msgstr ""
 
 #: koalab-sync/koalab-sync.php:320
