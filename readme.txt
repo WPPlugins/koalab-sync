@@ -2,9 +2,9 @@
 Contributors: koalabtech
 Tags: mercado libre, inventory sync, stock sync, multichannel, woocommerce
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,9 +30,23 @@ While movement sync is connected, Koalab stops using WooCommerce's webhooks for 
 
 The plugin adds no database tables and does not write to your products: everything Koalab writes to your store goes through the WooCommerce REST API keys you authorized.
 
+= Free tools for store owners =
+
+Koalab also publishes free tools that work in the browser, with no account and nothing to install:
+
+* [Excel to PDF catalog](https://koalab.tech/en/tools/excel-to-pdf-catalog) — turn your product list into a catalog to share.
+* [Google product feed checker](https://koalab.tech/en/tools/google-feed-checker) — find what Google Merchant Center will reject before you upload your feed.
+* [Margin calculator](https://koalab.tech/en/tools/margin-calculator) and [marketplace fee calculator](https://koalab.tech/en/tools/fee-calculator) — what you keep from each sale.
+* [Mercado Libre category finder](https://koalab.tech/en/tools/mercado-libre-categories) and [title checker](https://koalab.tech/en/tools/mercado-libre-title-checker).
+* [SKU and barcode generator](https://koalab.tech/en/tools/sku-barcode-generator) and [inventory template for Excel](https://koalab.tech/en/tools/inventory-template-excel).
+
+All of them: [koalab.tech/en/tools](https://koalab.tech/en/tools).
+
 = Disponible en español =
 
 Koalab Sync está disponible en español y portugués. Este plugin es opcional: sin él, los avisos de la propia WooCommerce ya traen a Koalab tus ventas y tus cambios de precio y stock en unos minutos. Con él llegan en segundos, con su hora exacta y su causa, y funciona también en tiendas donde esos avisos no salen.
+
+Herramientas gratis, sin cuenta: [catálogo PDF desde Excel](https://koalab.tech/es/tools/excel-to-pdf-catalog), [revisor del feed de Google](https://koalab.tech/es/tools/google-feed-checker), [comisiones de Mercado Libre en Colombia](https://koalab.tech/es/tools/mercado-libre-fees/colombia), [calculadora de precio de venta](https://koalab.tech/es/tools/selling-price-calculator) y [todas las herramientas](https://koalab.tech/es/tools). Guías para vender en varios canales: [koalab.tech/es/guides](https://koalab.tech/es/guides).
 
 == External services ==
 
@@ -99,6 +113,9 @@ Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns
 
 == Changelog ==
 
+= 1.3.3 =
+* Tested with WordPress 7.2 and WooCommerce 11.4. No changes to how the plugin works.
+
 = 1.3.2 =
 * Fixed: the "not confirmed yet" notice told you to click a button that does not exist; it now names the "Check now" link.
 
@@ -131,6 +148,9 @@ Yes, in Koalab: upload the Excel or CSV your supplier sends you, map its columns
 * Initial release: one-click store connection to Koalab Sync.
 
 == Upgrade Notice ==
+
+= 1.3.3 =
+Tested with WordPress 7.2 and WooCommerce 11.4.
 
 = 1.3.2 =
 The connection notice names the right link.

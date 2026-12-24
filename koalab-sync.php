@@ -3,7 +3,7 @@
  * Plugin Name:       Koalab Sync for WooCommerce
  * Plugin URI:        https://koalab.tech
  * Description:       Optional companion for Koalab Sync: sends your store's price and stock changes to Koalab in seconds, each with its cause. Koalab works without it, through WooCommerce's own webhooks.
- * Version:           1.3.2
+ * Version:           1.3.3
  * Author:            Koalab
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,14 +12,14 @@
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 7.0
- * WC tested up to:  11.2
+ * WC tested up to:  11.4
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'KOALAB_SYNC_VERSION', '1.3.2' );
+define( 'KOALAB_SYNC_VERSION', '1.3.3' );
 
 /**
  * A dónde habla el plugin. Producción por defecto, que es lo que instala un comerciante.
